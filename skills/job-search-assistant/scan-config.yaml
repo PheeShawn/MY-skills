@@ -1,0 +1,17 @@
+version: 1
+cities:
+  main:
+    成都: [成都, Chengdu]
+    上海: [上海, Shanghai, 沪]
+    北京: [北京, Beijing]
+  observation:
+    杭州: [杭州, Hangzhou]
+roles:
+  include:
+    - 数字健康产品线、医疗及 AI 产品、企业 AI 平台或技术产品
+    - 技术采用、赋能、数字化转型、业务技术及产品研发一体负责人
+    - 商业解决方案、可规模推广的患者解决方案
+  observation: [售前及售前编制, 地点未公布, 信息总监／CIO／IT Head 市场试探]
+  exclude: [纯销售, 医学联络, 临床监查, 注册, 纯品牌或学术推广, 纯工程和运维, 校招和实习]
+liepin:
+  broad_keywords: [数字健康, 医疗产品, AI 产品, AI 应用, AI 变革, AI 赋能, 数字化转型, 技术采用, 业务技术, 患者解决方案, 商业解决方案]

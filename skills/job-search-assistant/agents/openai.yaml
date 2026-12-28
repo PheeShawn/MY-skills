@@ -1,0 +1,4 @@
+interface:
+  display_name: "求职助手"
+  short_description: "并行核查招聘岗位、评估匹配度、调研公司、按竞争力和升级价值推荐岗位、定制简历"
+  default_prompt: "请用 $job-search-assistant 调研这份 JD 对应的公司，判断岗位所属业务线，并列出面试时需要核实的问题。"
