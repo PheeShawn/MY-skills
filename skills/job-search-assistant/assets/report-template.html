@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{COMPANY}} · 公司尽调报告 · {{DATE}}</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#ffffff; --ink:#1c2430; --muted:#5e6a7a;
+    --line:#dfe5ee; --navy:#183a6b; --navy2:#2456a0; --soft:#eef3fb;
+    --up:#c0392b; --down:#1f7a4d; --warn:#b7791f; --warnbg:#fff8e8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;
+    line-height:1.72;font-size:15px}
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 22px 64px}
+  header{border-bottom:3px solid var(--navy);padding-bottom:18px;margin-bottom:24px}
+  .kicker{font-size:12px;letter-spacing:.14em;color:var(--navy2);font-weight:700}
+  h1{font-size:27px;margin:6px 0 8px;color:var(--navy);line-height:1.35}
+  .meta{font-size:13px;color:var(--muted)}
+  h2{font-size:19px;color:var(--navy);margin:34px 0 12px;padding-left:11px;border-left:4px solid var(--navy2)}
+  h3{font-size:15.5px;margin:20px 0 8px;color:var(--navy2)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;
+    box-shadow:0 1px 3px rgba(24,58,107,.05)}
+  .tldr{background:linear-gradient(180deg,#fff,#f8fbff);border-left:5px solid var(--navy)}
+  .tldr .lead{font-size:16.5px;font-weight:600;line-height:1.8}
+  .badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .badge{flex:1 1 150px;background:var(--soft);border:1px solid #d8e4f7;border-radius:8px;padding:10px 12px}
+  .badge b{display:block;font-size:19px;color:var(--navy);line-height:1.3}
+  .badge span{font-size:12px;color:var(--muted)}
+  .note{background:var(--warnbg);border:1px solid #f0dfb8;border-left:4px solid var(--warn);
+    border-radius:8px;padding:12px 16px;margin:14px 0;font-size:14px}
+  .keybox{background:#eef5ff;border:1px solid #cdddf5;border-radius:10px;padding:18px 20px;margin:14px 0}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}
+  th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+  th{background:var(--soft);color:var(--navy);font-weight:600;white-space:nowrap}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  .src{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.6}
+  a{color:var(--navy2);overflow-wrap:anywhere}
+  .two>*{min-width:0;overflow-x:auto}
+  .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;border:1px solid;margin-right:5px;white-space:nowrap}
+  .t-fact{color:#1f5c8b;border-color:#b6d3ea;background:#eff7ff}
+  .t-infer{color:#8a5a12;border-color:#e9d19f;background:#fff7e6}
+  .t-todo{color:#7a3b6b;border-color:#e3c2dc;background:#fdf2fa}
+  ul,ol{margin:8px 0;padding-left:22px}
+  li{margin:5px 0}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:12px 0}
+  .flow .node{flex:1 1 190px;background:#fff;border:1px solid #cfdcf0;border-radius:8px;padding:11px 12px;font-size:13px}
+  .flow .node b{display:block;color:var(--navy);margin-bottom:4px}
+  .flow .arrow{align-self:center;color:var(--navy2);font-size:19px;font-weight:700}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:760px){.two{grid-template-columns:1fr}.flow .arrow{transform:rotate(90deg)}}
+  .up{color:var(--up);font-weight:600}
+  .down{color:var(--down);font-weight:600}
+  .q{font-size:13.5px}
+  footer{margin-top:36px;border-top:1px solid var(--line);padding-top:16px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">{{KICKER}}</div>
+  <h1>{{COMPANY}} · 雇主调研</h1>
+  <div class="meta">调研日期 {{DATE}}｜经营数据截至 {{FINANCIAL_CUTOFF}}｜雇主数据截至 {{HR_CUTOFF}}｜{{PURPOSE}}</div>
+</header>
+
+<div class="card tldr">
+  <div class="lead">{{TLDR}}</div>
+  <div class="badges">
+    <!-- 复制 3-6 个 badge，数字必须带时点与来源 -->
+    <div class="badge"><b>{{KPI_1_VALUE}}</b><span>{{KPI_1_LABEL}}</span></div>
+    <div class="badge"><b>{{KPI_2_VALUE}}</b><span>{{KPI_2_LABEL}}</span></div>
+    <div class="badge"><b>{{KPI_3_VALUE}}</b><span>{{KPI_3_LABEL}}</span></div>
+  </div>
+  <div class="src">{{TLDR_SOURCE}}</div>
+</div>
+
+<h2>一、公司与招聘主体</h2>
+<div class="card">
+  <p>{{LEGAL_IDENTITY}}</p>
+  <p>{{HIRING_ENTITY_AND_LOCATION}}</p>
+  <div class="src">{{IDENTITY_SOURCE}}</div>
+</div>
+
+<h2>二、业务与收入结构</h2>
+<div class="card">
+  <p>{{BUSINESS_MODEL_ONE_PARAGRAPH}} <span class="tag t-fact">事实</span></p>
+  <table id="segments">
+    <thead><tr><th>板块（{{PERIOD}}）</th><th class="num">收入（{{SEGMENT_UNIT}}）</th><th class="num">同比</th><th>角色</th></tr></thead>
+    <tbody>
+      <tr><td>{{SEGMENT_1}}</td><td class="num">{{SEGMENT_1_VALUE}}</td><td class="num">{{SEGMENT_1_YOY}}</td><td>{{SEGMENT_1_ROLE}}</td></tr>
+      <tr><td>{{SEGMENT_2}}</td><td class="num">{{SEGMENT_2_VALUE}}</td><td class="num">{{SEGMENT_2_YOY}}</td><td>{{SEGMENT_2_ROLE}}</td></tr>
+    </tbody>
+  </table>
+  <div class="src">{{SEGMENT_SOURCE}}</div>
+</div>
+
+<h2>三、财务与偿付</h2>
+<div class="card">
+  <table id="financials">
+    <thead><tr><th>指标（{{FINANCIAL_UNIT}}）</th><th class="num">{{Y1}}</th><th class="num">{{Y2}}</th><th class="num">{{Y3}}</th><th class="num">{{Y4}}</th></tr></thead>
+    <tbody>
+      <tr><td>营业收入</td><td class="num">{{REV_1}}</td><td class="num">{{REV_2}}</td><td class="num">{{REV_3}}</td><td class="num">{{REV_4}}</td></tr>
+      <tr><td>归母净利润</td><td class="num">{{NP_1}}</td><td class="num">{{NP_2}}</td><td class="num">{{NP_3}}</td><td class="num">{{NP_4}}</td></tr>
+    </tbody>
+  </table>
+  <div class="src">{{FINANCIAL_SOURCE}}</div>
+  <div class="two">
+    <div><h3>稳健的一侧</h3><ul>{{PROS}}</ul></div>
+    <div><h3>压力的一侧</h3><ul>{{CONS}}</ul></div>
+  </div>
+</div>
+
+<h2>四、岗位所属业务线</h2>
+<div class="keybox">
+  <p><span class="tag {{EVIDENCE_CLASS}}">{{EVIDENCE_LABEL}}</span>{{BUSINESS_LINE_THESIS}}</p>
+  <div class="flow">
+    <div class="node"><b>{{FLOW_1_TITLE}}</b>{{FLOW_1_BODY}}</div>
+    <div class="arrow">→</div>
+    <div class="node"><b>{{FLOW_2_TITLE}}</b>{{FLOW_2_BODY}}</div>
+    <div class="arrow">→</div>
+    <div class="node"><b>{{FLOW_3_TITLE}}</b>{{FLOW_3_BODY}}</div>
+  </div>
+  <table>
+    <thead><tr><th>JD 原文</th><th>与公司公开信息的对应</th></tr></thead>
+    <tbody>
+      <tr><td>{{JD_TERM_1}}</td><td>{{MATCH_1}}</td></tr>
+      <tr><td>{{JD_TERM_2}}</td><td>{{MATCH_2}}</td></tr>
+    </tbody>
+  </table>
+  <div class="src">{{BUSINESS_LINE_SOURCE}}</div>
+</div>
+<div class="note">{{THESIS_IMPLICATION}}</div>
+
+<h2>五、组织与薪酬</h2>
+<div class="card">
+  <div class="two">
+    <div><h3>组织与人</h3><table><tbody>{{ORG_TABLE_ROWS}}</tbody></table></div>
+    <div><h3>留人、培养、节奏</h3><table><tbody>{{HR_TABLE_ROWS}}</tbody></table></div>
+  </div>
+  <div class="src">{{HR_SOURCE}}</div>
+  <h3>薪酬带宽交叉验证</h3>
+  <table>
+    <thead><tr><th>公开样本</th><th class="num">月薪／年薪</th><th>口径</th></tr></thead>
+    <tbody>{{PAY_TABLE_ROWS}}</tbody>
+  </table>
+  <div class="src">{{PAY_SOURCE}}</div>
+</div>
+
+<h2>六、风险与判断依据</h2>
+<div class="card">
+  <ol>{{REVISIONS}}</ol>
+  <table>
+    <thead><tr><th>项</th><th>等级</th><th>说明与含义</th></tr></thead>
+    <tbody>{{RISK_ROWS}}</tbody>
+  </table>
+</div>
+
+<h2>七、面试／跟进必问</h2>
+<div class="card q"><ol>{{QUESTIONS}}</ol></div>
+
+<footer>
+  <h3>来源与口径</h3><p>{{SOURCE_NOTES}}</p>
+  <h3>数据分歧</h3><p>{{DISAGREEMENTS}}</p>
+  <h3>核查边界</h3><p>{{SCOPE_NOTES}}</p>
+</footer>
+
+</div>
+</body>
+</html>
