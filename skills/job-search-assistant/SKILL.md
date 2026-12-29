@@ -9,7 +9,7 @@ description: 求职助手。由主 Agent 统筹、子 Agent 并行核查，按�
 
 | 用户任务 | 做法 |
 |---|---|
-| 全量扫描、搜岗位并给投递建议 | 按本次指令确定范围。全量使用[唯一公司清单](references/companies.csv)或用户指定的完整名单；局部请求不冒充全量。依次[搜集](references/collect.md)→[账本与回传](references/ledger.md)→[评估](references/score.md)→[决策](references/decision.md)→[工作簿](references/workbook.md)。 |
+| 全量扫描、搜岗位并给投递建议 | 按本次指令确定范围。全量使用[唯一公司清单](references/companies.md)或用户指定的完整名单；局部请求不冒充全量。依次[搜集](references/collect.md)→[账本与回传](references/ledger.md)→[评估](references/score.md)→[决策](references/decision.md)→[工作簿](references/workbook.md)。 |
 | 只查旧链接、只搜指定公司／岗位 | 做用户指定范围，汇报实际覆盖；不自动重算全表。 |
 | 合并这张回传表 | 读取同一项目中该次发出的原表，核对身份后合并用户编辑；只请求合并时不联网、不重跑决策。 |
 | 评估一份 JD／比较几份岗位 | 读完整 JD 和相关履历，分开讲竞争力、升级价值、薪酬及待核条件。 |
@@ -18,9 +18,9 @@ description: 求职助手。由主 Agent 统筹、子 Agent 并行核查，按�
 
 ## 已确认的七步流程
 
-1. **定范围。** 官网按 [companies.csv](references/companies.csv) 查名单内所有单位或业务线；猎聘按「城市 × 宽词」全扫可访问的公开结果，不逐家公司扫。城市、岗位条件与宽词只改 [scan-config.yaml](scan-config.yaml)；日程外置。入口目录提供可复用线索，不代替本轮访问与覆盖验收。[入口维护](references/company-source-fields.md)
+1. **定范围。** 官网只查 [companies.md](references/companies.md) 里有中国区社招、只有全球站、只有候选入口三段，一段一次。暂无招聘站、渠道和移出扫描的名称不进官网队列。猎聘按「城市 × 宽词」全扫可访问的公开结果，不逐家公司扫。城市、岗位条件与宽词只改 [scan-config.yaml](scan-config.yaml)；日程外置。入口目录提供可复用线索，不代替本轮访问与覆盖验收。[入口维护](references/company-source-fields.md)
 2. **读账本。** 工作副本 `output/index.json` 指向当前版。首次把两份历史表按实际岗位对齐，重编 `JD001` 起的唯一编号，保留逐来源对照、投递标记、备注和冲突记录；仅首版重编。[账本](references/ledger.md)
-3. **建矩阵并派活。** 固定本轮配置和公司名单，官网按单位、猎聘按城市×宽词，主 Agent 分配互不重叠批次，建立任务状态与续跑检查点；每批结束即更新队列并继续派发可执行项。[覆盖](references/coverage.md) · [执行架构](references/architecture.md)
+3. **建矩阵并派活。** 固定本轮配置和公司名单，官网按招聘站、猎聘按城市×宽词，主 Agent 分配互不重叠批次，建立任务状态与续跑检查点；每批结束即更新队列并继续派发可执行项。[覆盖](references/coverage.md) · [执行架构](references/architecture.md)
 4. **找新、核旧。** 两路直接搜新岗；旧岗只打开已保存的直链确认岗位身份、可读性和明确的关闭信号，另记复核证据。[搜集](references/collect.md)
 5. **主 Agent 验收。** JD 正文符合本轮条件才收；所有计划任务有完成证据且官网、猎聘各达到 100% 才算全量。受限或中断留检查点及部分结果。[并行和验收](references/parallel-scan.md)
 6. **统一去重、编号、评估。** 同一岗位多来源；旧岗沿用编号和用户标记，新岗正式入账才发号。分新见、旧岗复核、仅列表待核；按竞争力和升级价值分组，不设每日数量上限。[投递](references/decision.md)

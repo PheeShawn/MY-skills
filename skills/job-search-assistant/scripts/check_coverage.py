@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import re
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
@@ -12,11 +13,68 @@ import yaml
 CHANNELS = ('official', 'liepin')
 STATUSES = ('命中','无匹配','无官网','部分','受限','入口缺失','未查')
 DONE = {'命中','无匹配','无官网'}
-FIELDS = ('channel','unit_id','city','keyword','status','batch_id','checked_at','evidence_url','reason','checkpoint','accepted_by_main')
+FIELDS = ('channel','company_id','city','keyword','status','batch_id','checked_at','evidence_url','reason','checkpoint','accepted_by_main')
+
+
+FIELDS_MD = ('company_id','name','scan','related_entities','former_unit_ids','scope_group','source_aliases',
+             'source_refs','source_company_ids','official_entry_status','liepin_entry_status',
+             'official_cn_urls','official_global_urls','official_candidate_urls','corporate_website_urls',
+             'official_job_urls','liepin_company_urls','summary_class_hint','company_brand_hint',
+             'business_description_hint','notes','recruiting_notes','entry_evidence')
+LABELS = {'相关主体':'related_entities','中国区':'official_cn_urls','全球':'official_global_urls',
+          '候选入口':'official_candidate_urls','公司主页':'corporate_website_urls','单岗':'official_job_urls',
+          '猎聘公司页':'liepin_company_urls','不扫与筛选':'recruiting_notes','备注':'notes','别名':'source_aliases',
+          '原编号':'former_unit_ids','来源':'scope_group','来源编号':'source_refs','来源公司编号':'source_company_ids',
+          '官网状态':'official_entry_status','猎聘状态':'liepin_entry_status','归类提示':'summary_class_hint',
+          '品牌':'company_brand_hint','业务':'business_description_hint'}
+SCAN_OF = {'有中国区社招':'官网','只有全球站':'官网','只有候选入口':'官网','暂无招聘站':'仅猎聘','渠道':'渠道'}
+
+
+def read_markdown(path):
+    text = Path(path).read_text(encoding='utf-8')
+    rows, section, heading, body = [], '', None, []
+    def finish():
+        nonlocal heading, body
+        if heading is None: return
+        title, cid = heading
+        row = {field: '' for field in FIELDS_MD}
+        row.update(company_id=cid, name=title, scan=SCAN_OF[section])
+        chunks = re.split(r'\n```json\n', ''.join(body), maxsplit=1)
+        for line in chunks[0].splitlines():
+            if not line.startswith('- ') or '：' not in line: continue
+            label, value = line[2:].split('：', 1)
+            if label not in LABELS: raise ValueError(f'{cid} 有无法识别的字段：{label}')
+            field = LABELS[label]
+            if field in URL_FIELDS and '；' in value:
+                parts = [part.strip() for part in value.split('；') if part.strip()]
+                if not parts or any(not part.startswith(('http://','https://')) for part in parts):
+                    raise ValueError(f'{cid} 的地址被中文分号拆开：{label}')
+                value = '\n'.join(parts)
+            row[field] = value
+        if len(chunks) == 2:
+            row['entry_evidence'] = json.dumps(json.loads(chunks[1].split('\n```', 1)[0]), ensure_ascii=False, separators=(',', ':'))
+        rows.append(row)
+        heading, body = None, []
+    for line in text.splitlines(keepends=True):
+        if line.startswith('## '):
+            finish(); section = line[3:].strip(); continue
+        if line.startswith('### ') and section in SCAN_OF:
+            finish()
+            matched = re.fullmatch(r'### (.+) `(C\d{4})`\n', line)
+            if not matched: raise ValueError(f'公司标题缺少名称或编号：{line.strip()}')
+            heading = matched.groups()
+            body = []
+            continue
+        if heading is not None: body.append(line)
+    finish()
+    if not rows: raise ValueError('名单为空')
+    return rows
 
 
 def read_rows(path):
-    with Path(path).open(encoding='utf-8-sig', newline='') as f:
+    path = Path(path)
+    if path.suffix == '.md': return read_markdown(path)
+    with path.open(encoding='utf-8-sig', newline='') as f:
         return list(csv.DictReader(f))
 
 
@@ -44,9 +102,29 @@ def config(path):
     return out
 
 
+CAREER = ('official_cn_urls','official_global_urls','official_candidate_urls')
+URL_FIELDS = CAREER + ('corporate_website_urls','official_job_urls','liepin_company_urls')
+
+
+def career_urls(row):
+    return {line.strip() for col in CAREER if col in row for line in (row.get(col) or '').splitlines() if line.strip()}
+
+
 def get_scope(rows, cfg):
-    units = [r['unit_id'].strip() for r in rows if r.get('business_line_split') != '渠道／匿名线索']
-    if not units or not all(units) or len(set(units)) != len(units):raise ValueError('名单为空、单位缺失或重复')
+    rows=list(rows)
+    if rows and 'scan' in rows[0]:
+        units=[(r.get('company_id') or '').strip() for r in rows if r.get('scan')=='官网' and r.get('company_id')]
+        if any(r.get('scan')=='官网' and not career_urls(r) for r in rows):
+            raise ValueError('官网行缺少招聘站')
+        seen=set()
+        for row in rows:
+            overlap=career_urls(row) & seen
+            if overlap: raise ValueError(f'招聘站重复：{row.get("company_id")} {min(overlap)}')
+            seen |= career_urls(row)
+    else:
+        units=[r['unit_id'].strip() for r in rows if r.get('business_line_split') != '渠道／匿名线索']
+        if not units: raise ValueError('名单为空、单位缺失或重复')
+    if not all(units) or len(set(units)) != len(units): raise ValueError('名单为空、单位缺失或重复')
     cities = list(cfg['cities']['main']) + list(cfg['cities']['observation'])
     return {('official',u,'','') for u in units} | {('liepin','',c,k) for c in cities for k in cfg['liepin']['broad_keywords']}
 

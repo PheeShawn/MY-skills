@@ -112,7 +112,7 @@ def publish(out, src, name, kind, expected_current, marks, coverage=None):
         if not check(read_rows(co),config(cf),read_rows(ma))['matrix_complete']:raise ValueError('扫描未达 100% 覆盖')
         # A smaller run snapshot must not be promoted as a full run.
         root=out.parent
-        if (root/'references/companies.csv').read_bytes()!=Path(co).read_bytes() or (root/'scan-config.yaml').read_bytes()!=Path(cf).read_bytes():
+        if (root/'references/companies.md').read_bytes()!=Path(co).read_bytes() or (root/'scan-config.yaml').read_bytes()!=Path(cf).read_bytes():
             raise ValueError('范围快照与工作目录整表或配置不符；先确认范围，不能发布为全量')
     with lock(out):
         idx=read_index(out)

@@ -23,7 +23,7 @@ class ScanQueue(unittest.TestCase):
             ['official','U3','','','未查','','','','','',''],
         ]
         with self.matrix.open('w', encoding='utf-8', newline='') as f:
-            writer = csv.writer(f); writer.writerow(['channel','unit_id','city','keyword','status','batch_id','checked_at','evidence_url','reason','checkpoint','accepted_by_main']); writer.writerows(rows)
+            writer = csv.writer(f); writer.writerow(['channel','company_id','city','keyword','status','batch_id','checked_at','evidence_url','reason','checkpoint','accepted_by_main']); writer.writerows(rows)
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -37,7 +37,7 @@ class ScanQueue(unittest.TestCase):
         self.assertEqual([t['status'] for t in data['tasks']], ['REVIEW','DONE','PENDING'])
         claimed = json.loads(self.run_cli('claim', self.queue, '--owner','batch-x','--limit','2').stdout)
         self.assertEqual(len(claimed['claimed']), 1)
-        self.assertEqual(claimed['claimed'][0]['key']['unit_id'], 'U3')
+        self.assertEqual(claimed['claimed'][0]['key']['company_id'], 'U3')
         self.assertNotIn('coverage_complete', claimed['summary'])
         self.assertFalse(claimed['summary']['all_tasks_marked_done'])
         self.assertEqual(claimed['summary']['actionable'], 2)

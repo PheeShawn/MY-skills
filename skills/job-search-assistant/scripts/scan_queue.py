@@ -66,7 +66,7 @@ def main():
     sub = p.add_subparsers(dest='cmd', required=True)
     init = sub.add_parser('init', help='从覆盖矩阵建立队列')
     init.add_argument('matrix'); init.add_argument('queue'); init.add_argument('--run-id', required=True)
-    init.add_argument('--key-fields', default='channel,unit_id,city,keyword')
+    init.add_argument('--key-fields', default='channel,company_id,city,keyword')
     status = sub.add_parser('status', help='显示队列统计')
     status.add_argument('queue')
     claim = sub.add_parser('claim', help='领取一批任务')

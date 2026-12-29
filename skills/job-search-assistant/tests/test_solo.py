@@ -37,7 +37,7 @@ class Solo(unittest.TestCase):
         config = {'cities':{'main':{'上海':['上海']},'observation':{}},'liepin':{'broad_keywords':['数字健康']}}
         keys = get_scope(scope,config)
         self.assertEqual(keys,{('official','U1','',''),('liepin','','上海','数字健康')})
-        data = [dict(channel=c,unit_id=u,city=ci,keyword=k,status='未查') for c,u,ci,k in keys]
+        data = [dict(channel=c,company_id=u,city=ci,keyword=k,status='未查') for c,u,ci,k in keys]
         self.assertFalse(check(scope,config,data)['matrix_complete'])
         with self.assertRaises(ValueError): check(scope,config,data[:1])
         for row in data:
